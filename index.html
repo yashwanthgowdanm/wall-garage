@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wall Garage</title>
+<meta name="description" content="A wall of Hot Wheels and Matchbox cars and LEGO minifigs, mapped bay by bay.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="ceiling" aria-hidden="true"></div>
+  <div class="sign">
+    <h1>Wall Garage</h1>
+    <p id="count"></p>
+    <p class="ways"><a href="#wall">Walk the wall</a><a href="#stats">Prices and stats</a></p>
+  </div>
+  <div class="lineup" id="lineup"></div>
+  <div class="door" aria-hidden="true"></div>
+</header>
+<section class="wall" id="wall" aria-labelledby="wall-h">
+  <div class="wall-top"><h2 id="wall-h">The wall</h2><p>Seven shelf units, hung just like this. Pick one to pull up to it.</p></div>
+  <nav class="map" id="map" aria-label="Map of the wall"></nav>
+</section>
+<section class="numbers" aria-labelledby="n-title">
+  <h2 id="n-title">Some crazy numbers</h2>
+  <div class="dash"><div class="odds" id="odds"></div><div class="gauge" id="gauge"></div></div>
+  <dl id="numbers"></dl>
+  <p>Assumes every car is 1:64 scale and about 3 inches long. Some run a little bigger or smaller.</p>
+</section>
+<form class="finder" id="finder" role="search">
+  <input id="q" type="search" placeholder="Find a car, color or bay" aria-label="Find a car, color or bay" autocomplete="off">
+  <div class="kinds" id="kinds" role="group" aria-label="Show"></div>
+  <div class="paints" id="paints" role="group" aria-label="Paint color"></div>
+</form>
+<main id="main"></main>
+<section class="stats" id="stats" aria-labelledby="stats-h">
+  <div class="fee">
+    <h2 id="stats-h">Prices and stats</h2>
+    <div class="fee-in">
+      <div class="chest"><table id="rates"><caption>What it costs to fill this garage</caption><tbody></tbody></table><i></i><i></i></div>
+      <div class="crew"><p>The LEGO sets, minifigs and cactus are at the prices actually paid. The cars and keychains are estimates at current store prices, with every car as a basic Hot Wheels, so rare ones could be worth more.</p><img src="img/cars/C27.webp" alt="LEGO construction worker holding a big wrench" width="440" height="550" loading="lazy"></div>
+    </div>
+  </div>
+  <div class="split">
+    <div>
+      <h3>Against the rest of the world</h3>
+      <dl id="facts"></dl>
+      <h3>Around the garage</h3>
+      <dl class="small" id="around"></dl>
+    </div>
+    <div>
+      <h3>Cars by paint color</h3>
+      <ul class="bars" id="bars"></ul>
+    </div>
+  </div>
+  <section class="wow" aria-labelledby="wow-h">
+    <button type="button" class="hang" id="hang" aria-label="McMurtry Spéirling, bay A23"><img src="img/cars/A23.webp" alt="McMurtry Spéirling hanging upside down from the ceiling" width="440" height="550" loading="lazy"></button>
+    <div class="wow-in">
+      <h3 id="wow-h">Hard to believe, but true</h3>
+      <p class="lead">The real version of this car can drive on the ceiling.</p>
+      <p>In 2025 the McMurtry Spéirling became the first car to drive upside down. Its fans suck it onto the road with twice its own weight, even at a standstill. The toy version is parked in A23.</p>
+    </div>
+    <dl id="wow"></dl>
+  </section>
+  <div class="real">
+    <h3>If ten of them were real</h3>
+    <p id="real-sum"></p>
+    <ul id="real"></ul>
+  </div>
+  <p class="src">Sources:
+    <a href="https://www.walmart.com/ip/54987470">Walmart</a> and <a href="https://www.lego.com/en-us/product/854235">LEGO</a> for store prices,
+    <a href="https://www.inquirer.com/business/hot-wheels-collectors-nostagia-toys-mattel-20241227.html">The Philadelphia Inquirer</a> for production speed,
+    <a href="https://luxe.digital/scene/most-expensive-hot-wheels/">Luxe Digital</a> for the Beach Bomb,
+    <a href="https://thehustle.co/the-collectors-who-spend-thousands-on-rare-hot-wheels">The Hustle</a> for the record collection,
+    <a href="https://www.aarp.org/events-history/hot-wheels-50-years-2018/">AARP</a> for the average kid,
+    <a href="https://mcmurtry.com/upside-down-driving/">McMurtry</a> and <a href="https://www.motor1.com/news/756391/mcmurtry-speirling-upside-down/">Motor1</a> for the ceiling drive,
+    <a href="https://www.just-auto.com/newsletters/from-pocket-to-driveway-turning-hot-wheels-cars-into-reality">Just Auto</a> for all Hot Wheels ever made,
+    <a href="https://web.math.ku.dk/~eilers/lego.html">University of Copenhagen</a>, <a href="https://jalopnik.com/lego-is-actually-the-world-s-biggest-tire-manufacturer-1849396247">Jalopnik</a> and <a href="https://interestingengineering.com/culture/10-awesome-facts-you-probably-didnt-know-about-your-beloved-lego-bricks">Interesting Engineering</a> for the LEGO records,
+    <a href="https://www.classic-car-auctions.info/?p=14609">Classic Car Auctions</a>, <a href="https://rmsothebys.com/auctions/mo17/lots/r206-1970-porsche-90803/">RM Sotheby's</a>, <a href="https://www.carwhere.com/koenigsegg/jesko">Carwhere</a>, <a href="https://www.foxbusiness.com/lifestyle/drivable-replicas-batmans-tumbler-sale-itll-cost-you-3m">Fox Business</a>, <a href="https://www.autoblog.com/2017/03/07/pagani-huayra-roadster-geneva/">Autoblog</a>, <a href="https://en.wikipedia.org/wiki/Aston_Martin_Vulcan">Wikipedia</a>, <a href="https://news.dupontregistry.com/lotus/lotus-evija-price-specs-photos">duPont Registry</a>, <a href="https://www.motorauthority.com/news/1133860_gordon-murray-t-33-might-be-t-50-supercar-s-cheaper-sibling">Motor Authority</a> and <a href="https://www.motor1.com/news/800367/mcmurtry-speirling-pure-revealed/">Motor1</a> (<a href="https://www.motor1.com/features/308149/most-expensive-new-cars-ever/">McLaren W1</a>) for full-size prices.</p>
+</section>
+<dialog id="detail" aria-labelledby="d-name">
+  <div class="d-photo"><img id="d-img" alt=""></div>
+  <div class="d-text">
+    <p class="d-bay" id="d-bay"></p>
+    <h2 id="d-name"></h2>
+    <p id="d-note"></p>
+    <figure><img id="d-shelf" alt=""><span id="d-ring"></span></figure>
+    <div class="d-nav">
+      <button type="button" id="d-prev">Previous</button>
+      <button type="button" id="d-next">Next</button>
+      <button type="button" id="d-close">Close</button>
+    </div>
+  </div>
+</dialog>
+<script src="garage.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
