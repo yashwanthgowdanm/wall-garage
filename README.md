@@ -18,7 +18,7 @@ Add `?check` to the site address to see only those. Remove `"check": true` once 
 
 ## Add or swap a car
 
-1. Add a line to `garage.js` with a new `bay`: shelf unit, shelf from the top, place from the left. `A18` is unit A, top shelf, eighth place.
+1. Add a line to `garage.js` with a new `bay`: shelf unit (A to H), shelf from the top, place from the left. The keychain pins are `P1` to `P3`. `A18` is unit A, top shelf, eighth place.
 2. Save its cutout as `img/cars/A18.webp`: transparent background, 440 by 550 pixels, wheels at the bottom edge.
 3. Set `at` to where it sits in the shelf photo, in percent: left, top, width, height.
 

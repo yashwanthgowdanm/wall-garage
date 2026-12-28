@@ -1,5 +1,9 @@
 const $ = id => document.getElementById(id);
-const ZONES = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+// Shelf units in the order they hang: A to D on top, E to H underneath
+const UNITS = {A: 'Movies and heroes', B: 'Hot Wheels originals', C: 'Hot rods and engines', D: 'American metal', E: 'Dream cars', F: 'Matchbox and work vehicles', G: 'Japan and rally', H: 'Europe'};
+const ZONES = Object.keys(UNITS);
+const PINS = GARAGE.filter(i => i.bay[0] === 'P');
+const label = code => code[0] === 'P' ? 'Pin ' + code[1] : code;
 const PAINT = {red:'#c81e25',orange:'#ee7220',yellow:'#f6c816',green:'#24924a',teal:'#168b92',blue:'#1f5fd0',purple:'#6b3fa6',pink:'#f0a3c5',gold:'#c39a3a',black:'#0c0d0f',gray:'#8f969c',white:'#fff'};
 const KINDS = [['', 'All'], ['car', 'Cars'], ['lego', 'LEGO']];
 const byBay = new Map(GARAGE.map(i => [i.bay, i]));
@@ -21,20 +25,23 @@ const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCas
 $('count').textContent = `${cars} cars and ${lego} LEGO pieces, parked indoors.`;
 
 // The front row under the lights. Swap in any bays you like
-$('lineup').append(...['D29', 'B37', 'D24', 'D38', 'D26', 'G26', 'A33'].map(code => {
+$('lineup').append(...['E34', 'C26', 'E24', 'E23', 'E16', 'E27', 'D27'].map(code => {
   const i = byBay.get(code), src = `img/cars/${code}.webp`;
   return el('button', {type: 'button', title: i.name, ariaLabel: `${i.name}, bay ${code}`, onclick: () => open(code)},
     el('img', {src, alt: ''}), el('img', {src, alt: '', className: 'mirror'}));
 }));
 
-// The wall: A B C on the top row, D E F G underneath
-for (const z of ['A', 'B', 'C', '', 'D', 'E', 'F', 'G']) {
-  $('map').append(z
-    ? el('a', {href: '#' + z, className: 'z' + z, onclick: () => clear()},
+// The wall, with a keychain pin at each spot where four units meet
+for (const z of ZONES) {
+  $('map').append(el('a', {href: '#' + z, className: 'z' + z, onclick: () => clear()},
         el('img', {src: `img/shelves/${z}-small.webp`, alt: ''}),
-        el('b', {textContent: z, ariaLabel: 'Shelf unit ' + z}))
-    : el('div', {className: 'free', textContent: 'Space for more'}));
+        el('b', {textContent: z, ariaLabel: `Shelf unit ${z}, ${UNITS[z]}`})));
 }
+PINS.forEach((i, n) => {
+  const pin = el('button', {type: 'button', title: i.name, ariaLabel: `${i.name}, ${label(i.bay)}`, onclick: () => open(i.bay)}, el('img', {src: `img/cars/${i.bay}.webp`, alt: ''}));
+  pin.style.left = (n + 1) * 25 + '%';
+  $('map').append(pin);
+});
 
 // Crazy numbers, worked out from garage.js so they grow with the collection
 const NOT_FIGURES = ['ATM', 'TIE Advanced', 'Red brick keychain'];
@@ -76,11 +83,11 @@ function bay(item) {
   return el('li', {className: 'bay'},
     el('button', {type: 'button', onclick: () => open(item.bay)},
       el('span', {className: 'spot'}, el('img', {src: `img/cars/${item.bay}.webp`, alt: '', loading: 'lazy', width: 440, height: 550})),
-      el('span', {className: 'lab'}, el('b', {textContent: item.bay}), el('span', {className: 'n', textContent: item.name}))));
+      el('span', {className: 'lab'}, el('b', {textContent: label(item.bay)}), el('span', {className: 'n', textContent: item.name}))));
 }
 function shelf(items) {
   const ul = el('ul', {className: 'shelf'}, ...items.map(bay));
-  ul.style.setProperty('--n', items.length);
+  ul.style.setProperty('--n', Math.max(items.length, 5));
   return ul;
 }
 
@@ -88,14 +95,15 @@ function draw() {
   const words = plain(state.q).split(/\s+/).filter(Boolean);
   const filtered = words.length || state.kind || state.color || checking;
   shown = !filtered ? GARAGE : GARAGE.filter(i => {
-    const text = plain(`${i.bay} ${i.name} ${i.color} ${i.kind === 'lego' ? 'lego minifig' : i.kind} ${i.note}`);
+    const text = plain(`${i.bay} ${label(i.bay)} ${i.name} ${i.color} ${i.kind === 'lego' ? 'lego minifig' : i.kind} ${i.note}`);
     return words.every(w => text.includes(w)) && (!state.kind || i.kind === state.kind)
       && (!state.color || i.color === state.color) && (!checking || i.check);
   });
   if (!filtered) {
     $('main').replaceChildren(...ZONES.map(z => el('section', {className: 'zone z' + z, id: z},
-      el('div', {className: 'pillar'}, el('h2', {textContent: z})),
-      el('div', {}, ...['1', '2', '3'].map(s => shelf(GARAGE.filter(i => i.bay.startsWith(z + s))))))));
+      el('div', {className: 'pillar'}, el('h2', {}, el('b', {textContent: z}), el('span', {textContent: UNITS[z]}))),
+      el('div', {}, ...['1', '2', '3'].map(s => shelf(GARAGE.filter(i => i.bay.startsWith(z + s))))))),
+      el('section', {className: 'zone zP', id: 'P'}, el('div', {className: 'pillar'}, el('h2', {}, el('span', {textContent: 'Keychain pins'}))), el('div', {}, shelf(PINS))));
   } else {
     const n = shown.length;
     const title = checking ? `${n} names to confirm` : n ? `${n} parked here` : 'Nothing parked under that';
@@ -128,11 +136,11 @@ function open(code) {
   const i = byBay.get(code);
   if (!i) return;
   now = i;
-  const z = i.bay[0], d = $('detail');
-  d.className = 'z' + z;
+  const z = i.photo || i.bay[0], d = $('detail');
+  d.className = 'z' + i.bay[0];
   $('d-img').src = `img/cars/${i.bay}.webp`;
   $('d-img').alt = i.name;
-  $('d-bay').textContent = i.bay;
+  $('d-bay').textContent = label(i.bay);
   $('d-name').textContent = i.name;
   $('d-note').textContent = i.note;
   $('d-shelf').src = `img/shelves/${z}.webp`;
@@ -184,7 +192,7 @@ $('detail').onclose = () => history.replaceState(null, '', location.pathname + l
   // Hard to believe, but true
   const fall = Math.sqrt(2 * 32.174 * 5) * 3600 / 5280 * 64; // off a 5 ft shelf, times 64
   const doublings = Math.ceil(Math.log2(8e9 / cars));
-  $('hang').onclick = () => open('A23');
+  $('hang').onclick = () => open('E36');
   $('wow').append(...[
     [`${num(fall)} mph`, 'is the scale speed of a car that falls off a 5 ft high shelf. It breaks the sound barrier in about half a second.'],
     [`${doublings} doublings`, `is all it takes. Double these ${cars} cars ${doublings} times and you pass 8 billion, roughly every Hot Wheels ever made.`],
@@ -210,12 +218,13 @@ $('detail').onclose = () => history.replaceState(null, '', location.pathname + l
   }));
 
   const shelves = {};
-  for (const i of GARAGE) shelves[i.bay.slice(0, 2)] = (shelves[i.bay.slice(0, 2)] || 0) + 1;
+  const parked = GARAGE.filter(i => !PINS.includes(i));
+  for (const i of parked) shelves[i.bay.slice(0, 2)] = (shelves[i.bay.slice(0, 2)] || 0) + 1;
   const [busy, most] = Object.entries(shelves).sort((a, b) => b[1] - a[1])[0];
-  const twins = GARAGE.filter(i => i.kind === 'car' && /\b(twin|one is)\b.*\b[A-G][1-3]\d/.test(i.note)).length / 2;
+  const twins = GARAGE.filter(i => i.kind === 'car' && /\b(twin|one is)\b.*\b[A-H][1-3]\d/.test(i.note)).length / 2;
   list('around', [
     [num(twins), 'pairs of twins: the same car parked twice, some in a different color'],
-    [(GARAGE.length / Object.keys(shelves).length).toFixed(1), `items on the average shelf, across ${Object.keys(shelves).length} shelves`],
+    [(parked.length / Object.keys(shelves).length).toFixed(1), `items on the average shelf, across ${Object.keys(shelves).length} shelves`],
     [most, `on the fullest shelf, the ${['top', 'middle', 'bottom'][busy[1] - 1]} of unit ${busy[0]}`],
   ]);
 
@@ -230,4 +239,4 @@ draw();
 const start = decodeURIComponent(location.hash.slice(1)).toUpperCase();
 if (byBay.has(start)) open(start);
 else if (start === 'STATS') $('stats').scrollIntoView();
-else if (ZONES.includes(start) && $(start)) $(start).scrollIntoView();
+else if ($(start) && (ZONES.includes(start) || start === 'P')) $(start).scrollIntoView();
