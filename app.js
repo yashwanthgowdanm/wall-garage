@@ -167,13 +167,14 @@ $('detail').onclose = () => history.replaceState(null, '', location.pathname + l
   const usd = (n, d = 0) => n.toLocaleString('en-US', {style: 'currency', currency: 'USD', minimumFractionDigits: d, maximumFractionDigits: d});
   const num = n => Math.round(n).toLocaleString('en-US');
   const other = GARAGE.length - cars - lego;
-  const minifigs = lego - SETS.flat().length - KEYCHAINS.length;
+  const minifigs = lego - SETS.flat().length - SINGLES.length - KEYCHAINS.length;
   const paid = {car: cars * RATES.car, set: SETS.length * RATES.set, minifig: minifigs / MINIFIG_DEAL.count * MINIFIG_DEAL.price,
-    keychain: KEYCHAINS.length * RATES.keychain, other: other * RATES.other};
+    single: SINGLES.reduce((sum, s) => sum + s.price, 0), keychain: KEYCHAINS.length * RATES.keychain, other: other * RATES.other};
   const total = Object.values(paid).reduce((a, b) => a + b, 0);
   const rows = [['Cars', `${cars} at ${usd(RATES.car, 2)}`, usd(paid.car, 2)],
     ['LEGO sets', `${SETS.length} at ${usd(RATES.set, 2)}`, usd(paid.set, 2)],
     ['LEGO minifigs', `${minifigs} at ${MINIFIG_DEAL.count} for ${usd(MINIFIG_DEAL.price)}`, usd(paid.minifig, 2)],
+    ...SINGLES.map(s => [GARAGE.find(i => i.bay === s.bay).name, `1 at ${usd(s.price, 2)}`, usd(s.price, 2)]),
     ['LEGO keychains', `${KEYCHAINS.length} at ${usd(RATES.keychain, 2)}`, usd(paid.keychain, 2)]];
   if (other) rows.push(['Cactus', `${other} at ${usd(RATES.other, 2)}`, usd(paid.other, 2)]);
   rows.push(['Total', '', usd(total, 2)]);
